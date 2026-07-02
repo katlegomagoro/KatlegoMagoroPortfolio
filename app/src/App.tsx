@@ -1190,6 +1190,9 @@ function EducationPage({ profile }: { profile: Profile }) {
 }
 
 function ProjectsPage({ profile }: { profile: Profile }) {
+  const caseStudies = profile.caseStudies ?? [];
+  const technicalSkills = profile.technicalSkills ?? [];
+
   return (
     <>
       <section className="mx-auto max-w-5xl px-4 py-16 md:px-16">
@@ -1245,6 +1248,96 @@ function ProjectsPage({ profile }: { profile: Profile }) {
           </div>
         </Reveal>
       </section>
+
+      {caseStudies.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-16 md:px-16">
+          <Reveal>
+            <SectionHeading
+              kicker="Case Studies"
+              title="Enterprise Application Case Studies"
+              blurb={
+                profile.caseStudyNote ??
+                "Architecture decisions, root-cause debugging, and delivery ownership across enterprise systems."
+              }
+            />
+            <div className="space-y-6">
+              {caseStudies.map((study, i) => (
+                <article key={i} className="bento-card">
+                  <p className="data-chip">Case Study {String.fromCharCode(65 + i)}</p>
+                  <h3 className="mt-3 font-headline text-xl font-semibold text-on-surface">
+                    {study.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-on-surface-variant">{study.subtitle}</p>
+
+                  <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                    What It Is
+                  </h4>
+                  <p className="mt-2 text-sm text-on-surface-variant">{study.whatItIs}</p>
+
+                  <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                    How It Is Built
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+                    {study.howBuilt.map((item, j) => (
+                      <li key={j}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                    My Contribution
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+                    {study.contributions.map((item, j) => (
+                      <li key={j}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                    Impact
+                  </h4>
+                  <p className="mt-2 text-sm text-on-surface-variant">{study.impact}</p>
+                </article>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
+
+      {technicalSkills.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-16 md:px-16">
+          <Reveal>
+            <SectionHeading
+              kicker="Capability"
+              title="Technical Skills"
+              blurb="Current stack and delivery capabilities used across the case studies."
+            />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {technicalSkills.map((group, i) => (
+                <article key={i} className="bento-card">
+                  <h3 className="font-headline text-base font-semibold text-on-surface">
+                    {group.category}
+                  </h3>
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+                    {group.items.map((item, j) => (
+                      <li key={j}>{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+            {profile.workingMethodNote && (
+              <article className="bento-card mt-4">
+                <h3 className="font-headline text-base font-semibold text-on-surface">
+                  A Note on Working Method
+                </h3>
+                <p className="mt-2 text-sm text-on-surface-variant">
+                  {profile.workingMethodNote}
+                </p>
+              </article>
+            )}
+          </Reveal>
+        </section>
+      )}
 
       <FeaturedInSection profile={profile} />
     </>

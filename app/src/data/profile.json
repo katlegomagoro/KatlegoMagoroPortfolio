@@ -448,6 +448,115 @@
       "link": null
     }
   ],
+  "caseStudyNote": "Project names, employer details, and identifying information are generalized. Technical architecture, implementation decisions, and outcomes are described accurately.",
+  "caseStudies": [
+    {
+      "title": "Account and Delivery Health Reporting Platform",
+      "subtitle": "Blazor Server | EF Core | MudBlazor | Azure AD",
+      "whatItIs": "An internal engagement-health platform used by account and delivery teams to track risks, issues, actions, opportunities, and weekly status reporting in one system.",
+      "howBuilt": [
+        "Dedicated data access layer using a DbContext factory pattern instead of a single shared context.",
+        "Shared internal component library consumed across screens by reference.",
+        "Claims-based identity for audit fields and role-based access scoped by account/workstream.",
+        "Snapshot to in-memory cache to no-tracking lookup pattern to avoid navigation-property clearing during save.",
+        "Persisted flag-driven external CRM integration to avoid transient UI-state coupling."
+      ],
+      "contributions": [
+        "Root-caused and fixed a production duplication bug where copy-previous actions inserted up to 24 duplicates.",
+        "Resolved silent persistence failures caused by free-text input bypassing required bound selection.",
+        "Fixed an always-empty status grid caused by model-query property mismatch and missing initialization flag.",
+        "Built end-to-end CRM-linked flag support: model, migration, creation flow, grid indicator, and badge.",
+        "Designed a reusable inline-edit-to-dialog component adopted across three list views.",
+        "Co-authored team coding standards from real PR feedback and review patterns."
+      ],
+      "impact": "Restored production data integrity, shipped CRM integration safely end-to-end, and delivered reusable UI components that reduced duplicate implementation across multiple screens."
+    },
+    {
+      "title": "Purchase Order Management System",
+      "subtitle": ".NET | Angular (strict TypeScript) | EF Core",
+      "whatItIs": "An internal purchase requisition system covering PO draft creation, approval workflows, delivery address management, and supplier coordination with a dedicated staging environment.",
+      "howBuilt": [
+        "Change-tracker-safe persistence path with explicit new-vs-existing ID checks before insert.",
+        "Hotfix-first branching model from release, merged back into release and integration branches.",
+        "Staging-first debugging using network-response evidence before implementing fixes.",
+        "Angular frontend operating under strict TypeScript settings with reactive state patterns."
+      ],
+      "contributions": [
+        "Diagnosed EF Core change-tracker conflict caused by object mapping copying an existing ID onto a new entity.",
+        "Reproduced and validated the failure in staging before code changes.",
+        "Implemented explicit ID-check persistence fixes that also covered draft-resubmission edge cases.",
+        "Completed strict-mode cleanup across frontend: null-guards, typing gaps, initialization defects, and import issues.",
+        "Cleaned package management setup to avoid dual lockfile conflicts."
+      ],
+      "impact": "Delivered a stable production hotfix for a high-impact server error path and completed a broad strict-mode migration that improved frontend reliability and maintainability."
+    },
+    {
+      "title": "360 Feedback Platform",
+      "subtitle": "Blazor Server | Shared Component Library | Azure AD",
+      "whatItIs": "An internal platform for managing end-to-end 360-degree feedback workflows across managers, peers, and direct reports.",
+      "howBuilt": [
+        "Reusable UI logic packaged in a shared internal component library.",
+        "Three-layer duplicate protection using directory ID, email, and internal user ID checks.",
+        "Persisted parameter-driven UI state to avoid transient dialog-state bugs.",
+        "Local-reference and package-publish workflow to iterate on shared library and consuming app in parallel."
+      ],
+      "contributions": [
+        "Owned bulk-team-add feature from requirements through implementation, review, publish, and knowledge transfer.",
+        "Built a reusable org-tree selector component sourcing manager, peers, and direct reports from directory data.",
+        "Resolved tree-view rendering quirks: expand-arrow behavior, indentation, and root-node styling.",
+        "Implemented duplicate protection that also catches duplicates inside the same selected batch.",
+        "Coordinated parallel PRs across the shared library and consuming application."
+      ],
+      "impact": "Shipped a production-grade reusable component available across internal applications, with stronger duplicate safety and documented team adoption."
+    },
+    {
+      "title": "Email Operations Dashboard",
+      "subtitle": "Blazor (.NET) | EF Core | Azure AD",
+      "whatItIs": "An internal dashboard for monitoring sent-email logs and managing release/cancel actions for email batches with role-controlled access.",
+      "howBuilt": [
+        "Batch scoping driven by query-string state for shareable and refresh-safe URLs.",
+        "Role access enforced at toolbar/component level using directory app roles.",
+        "Markup and logic separated via partial-class code-behind pattern.",
+        "Visibility-toggle approach used to keep selection-column structure stable in the DOM."
+      ],
+      "contributions": [
+        "Defined the batch-toolbar feature requirements: filter, checkbox flow, release-now action, and cancel confirmations.",
+        "Caught and resolved a build-breaking syntax issue before commit.",
+        "Diagnosed blank confirmation dialogs caused by parameter-key mismatch.",
+        "Fixed role-string casing mismatch after verifying value against directory app registration.",
+        "Resolved a self-inheritance compile defect in a shared dialog component.",
+        "Traced no-results filter behavior to an empty reference table and seeded test data to unblock verification."
+      ],
+      "impact": "Delivered the feature from requirements to merge while catching build, dialog, auth, framework, and data defects before production exposure."
+    }
+  ],
+  "technicalSkills": [
+    {
+      "category": "Languages",
+      "items": ["C#", "TypeScript", "JavaScript", "SQL", "Java", "Python", "C++", "HTML", "CSS"]
+    },
+    {
+      "category": "Backend and Frameworks",
+      "items": [".NET 8", "ASP.NET Core", "Web API", "Blazor Server", "MudBlazor", "Entity Framework Core", "LINQ", "Angular (strict TypeScript)", "RxJS"]
+    },
+    {
+      "category": "Databases and Data",
+      "items": ["SQL Server", "PostgreSQL", "MySQL", "Oracle", "SQLite", "MongoDB", "Firebase", "Pandas", "NumPy"]
+    },
+    {
+      "category": "API and Integration",
+      "items": ["RESTful API design", "OData services", "API versioning", "External CRM sync", "Directory/Graph lookups", "Integration workflows"]
+    },
+    {
+      "category": "Testing and Quality",
+      "items": ["xUnit", "NUnit", "REST/API testing", "JMeter", "Selenium", "Robot Framework", "ISTQB-aligned test design"]
+    },
+    {
+      "category": "Architecture and Delivery",
+      "items": ["SOLID principles", "Clean architecture", "Dependency injection", "DAL separation", "DbContext factory pattern", "Claims-based identity", "Role-based authorization", "Conventional commits", "Gitflow-style branching", "CI/CD"]
+    }
+  ],
+  "workingMethodNote": "Across these case studies, a core part of my delivery process is validating AI-assisted code against schema constraints, framework behavior, and business rules before PR review. This validation step helps keep AI-assisted implementation production-safe.",
   "education": [
     {
       "degree": "Advanced Diploma in Information Resource Management (Information Technology)",

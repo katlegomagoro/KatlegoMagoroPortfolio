@@ -49,6 +49,20 @@ export interface ProfileProject {
   image?: string | null;
 }
 
+export interface ProfileCaseStudy {
+  title: string;
+  subtitle: string;
+  whatItIs: string;
+  howBuilt: string[];
+  contributions: string[];
+  impact: string;
+}
+
+export interface ProfileTechnicalSkillCategory {
+  category: string;
+  items: string[];
+}
+
 export interface ProfileEducation {
   degree: string;
   school: string;
@@ -103,6 +117,10 @@ export interface Profile {
   skills: ProfileSkill[];
   experience: ProfileExperience[];
   projects: ProfileProject[];
+  caseStudyNote?: string;
+  caseStudies?: ProfileCaseStudy[];
+  technicalSkills?: ProfileTechnicalSkillCategory[];
+  workingMethodNote?: string;
   education: ProfileEducation[];
   certifications: ProfileCertification[];
   highlights?: ProfileHighlight[];
