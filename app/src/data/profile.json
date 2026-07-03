@@ -16,7 +16,7 @@
     "image": "Profile_katlego.png"
   },
   "objective": "Hi 👋, I'm Katlego Magoro. Before anything else, I'm a problem solver, that's why I became a developer 💻. Code is just how I choose to solve them. I genuinely believe tech is one of the most powerful tools we have, powerful enough that I plan to be a better version of Elon Musk and stop world hunger one day 😂. No pressure on me though. I build meaningful systems, the kind that take on real-life problems and actually fix them. Hop in and get to know more about me ❤️...",
-  "summary": "I am a proactive Software Developer and Data Engineer with a strong foundation in Java, C#, Python, .NET, and C++. My expertise spans software and application development, web development, and data analysis, with a focus on technologies such as Blazor, JMeter, and Rest Assured. My experience also includes software quality engineering, emphasizing test automation and Agile methodologies using Selenium, Robot Framework, and CI/CD pipelines.\n\nCurrently at Expleo Group, I work across full-stack engineering, collaborating with cross-functional teams to deliver scalable, high-performance solutions. My role covers the full software development lifecycle from design and architecture to deployment and production support, while continuously aligning with evolving engineering trends and delivery practices.\n\nPreviously, I served as a Software Quality Engineer Intern and contributed to major testing initiatives, including POS and API-driven systems. I also worked on data-focused projects such as analysing the economic impacts of load shedding in South Africa. With a Diploma in ICT Application Development from Walter Sisulu University and a strong commitment to continuous learning, I aim to deliver software that is practical, reliable, and impactful.",
+  "summary": "I am a full-stack software developer working across multiple internal enterprise applications spanning Blazor Server, .NET, EF Core, Angular, and MudBlazor. My work sits at the intersection of feature delivery and production reliability: defining requirements before code is written, diagnosing defects at the root cause rather than the symptom, and validating AI-assisted implementation against the actual schema, framework behaviour, and business rules before it reaches a pull request.\n\nThe projects below are drawn from real production systems I've contributed to. Project names, employer details, and any information specific to the organisations involved have been generalized or removed; the technical substance, the architecture decisions, the bugs, the fixes, and the outcomes, is described accurately.",
   "skills": [
     {
       "name": "C#",
@@ -448,28 +448,35 @@
       "link": null
     }
   ],
-  "caseStudyNote": "Project names, employer details, and identifying information are generalized. Technical architecture, implementation decisions, and outcomes are described accurately.",
-  "caseStudies": [
+  "technicalPortfolioNote": "A record of architecture decisions, root-cause problem-solving, and delivery ownership across four internal enterprise applications.",
+  "technicalPortfolioDemonstrates": [
+    "**Root-cause debugging** across EF Core, MudBlazor, Angular, and Azure AD, not surface-level patching.",
+    "**Architecture judgement**: change-tracker safety, shared component design, claims-based identity, and snapshot-based data integrity.",
+    "**Disciplined delivery process**: branching strategy and hotfix sequencing, staging-first debugging, PR review, and conventional commits.",
+    "**AI-assisted code validation** treated as a core engineering competency.",
+    "**End-to-end feature ownership** from requirement definition to implementation, testing, review, and team knowledge transfer."
+  ],
+  "technicalProjects": [
     {
-      "title": "Account and Delivery Health Reporting Platform",
+      "title": "Client Engagement Health Tracking System",
       "subtitle": "Blazor Server | EF Core | MudBlazor | Azure AD",
       "whatItIs": "An internal engagement-health platform used by account and delivery teams to track risks, issues, actions, opportunities, and weekly status reporting in one system.",
       "howBuilt": [
-        "Dedicated data access layer using a DbContext factory pattern instead of a single shared context.",
-        "Shared internal component library consumed across screens by reference.",
-        "Claims-based identity for audit fields and role-based access scoped by account/workstream.",
-        "Snapshot to in-memory cache to no-tracking lookup pattern to avoid navigation-property clearing during save.",
-        "Persisted flag-driven external CRM integration to avoid transient UI-state coupling."
+        "**Dedicated Data Access Layer** using a DbContext factory pattern instead of a single shared context.",
+        "**Shared internal component library** consumed across screens by reference.",
+        "**Claims-based identity** for audit fields with role-based access scoped by account/workstream.",
+        "**Snapshot to in-memory cache to no-tracking lookup pattern** to avoid navigation-property clearing during save.",
+        "**Persisted flag-driven external CRM integration** to avoid transient UI-state coupling."
       ],
       "contributions": [
-        "Root-caused and fixed a production duplication bug where copy-previous actions inserted up to 24 duplicates.",
+        "**Data Integrity and Bug Resolution:** Root-caused and fixed a production duplication bug where copy-previous actions inserted up to 24 duplicates.",
         "Resolved silent persistence failures caused by free-text input bypassing required bound selection.",
         "Fixed an always-empty status grid caused by model-query property mismatch and missing initialization flag.",
-        "Built end-to-end CRM-linked flag support: model, migration, creation flow, grid indicator, and badge.",
-        "Designed a reusable inline-edit-to-dialog component adopted across three list views.",
-        "Co-authored team coding standards from real PR feedback and review patterns."
+        "**External CRM Integration:** Built end-to-end CRM-linked flag support: model, migration, creation flow, grid indicator, and badge.",
+        "**Component and UI Engineering:** Designed a reusable inline-edit-to-dialog component adopted across three list views.",
+        "**Delivery and Planning:** Co-authored team coding standards from real PR feedback and review patterns."
       ],
-      "impact": "Restored production data integrity, shipped CRM integration safely end-to-end, and delivered reusable UI components that reduced duplicate implementation across multiple screens."
+      "impact": "**Impact:** Root-caused and fixed a production data-duplication bug affecting live account records, delivered full CRM integration end-to-end, and shipped a reusable component used across three list views."
     },
     {
       "title": "Purchase Order Management System",
@@ -482,16 +489,16 @@
         "Angular frontend operating under strict TypeScript settings with reactive state patterns."
       ],
       "contributions": [
-        "Diagnosed EF Core change-tracker conflict caused by object mapping copying an existing ID onto a new entity.",
+        "**Bug Resolution and Data Integrity:** Diagnosed EF Core change-tracker conflict caused by object mapping copying an existing ID onto a new entity.",
         "Reproduced and validated the failure in staging before code changes.",
         "Implemented explicit ID-check persistence fixes that also covered draft-resubmission edge cases.",
-        "Completed strict-mode cleanup across frontend: null-guards, typing gaps, initialization defects, and import issues.",
+        "**Frontend Strict Mode Migration:** Completed strict-mode cleanup across frontend: null-guards, typing gaps, initialization defects, and import issues.",
         "Cleaned package management setup to avoid dual lockfile conflicts."
       ],
-      "impact": "Delivered a stable production hotfix for a high-impact server error path and completed a broad strict-mode migration that improved frontend reliability and maintainability."
+      "impact": "**Impact:** Root-caused and shipped a production hotfix for a change-tracker conflict and completed a full TypeScript strict-mode migration on the frontend."
     },
     {
-      "title": "360 Feedback Platform",
+      "title": "Multi-Rater Feedback Platform",
       "subtitle": "Blazor Server | Shared Component Library | Azure AD",
       "whatItIs": "An internal platform for managing end-to-end 360-degree feedback workflows across managers, peers, and direct reports.",
       "howBuilt": [
@@ -501,13 +508,13 @@
         "Local-reference and package-publish workflow to iterate on shared library and consuming app in parallel."
       ],
       "contributions": [
-        "Owned bulk-team-add feature from requirements through implementation, review, publish, and knowledge transfer.",
+        "**Feature Ownership - Bulk Team Add:** Owned delivery from requirements through implementation, review, publish, and knowledge transfer.",
         "Built a reusable org-tree selector component sourcing manager, peers, and direct reports from directory data.",
         "Resolved tree-view rendering quirks: expand-arrow behavior, indentation, and root-node styling.",
-        "Implemented duplicate protection that also catches duplicates inside the same selected batch.",
+        "**Duplicate-Safety Engineering:** Implemented duplicate protection that catches duplicates inside the same selected batch.",
         "Coordinated parallel PRs across the shared library and consuming application."
       ],
-      "impact": "Shipped a production-grade reusable component available across internal applications, with stronger duplicate safety and documented team adoption."
+      "impact": "**Impact:** Delivered a reusable, production-grade component available to internal applications via the shared library with duplicate-safety engineering and team knowledge transfer."
     },
     {
       "title": "Email Operations Dashboard",
@@ -520,14 +527,65 @@
         "Visibility-toggle approach used to keep selection-column structure stable in the DOM."
       ],
       "contributions": [
-        "Defined the batch-toolbar feature requirements: filter, checkbox flow, release-now action, and cancel confirmations.",
+        "**Feature Definition and Requirements:** Defined batch-toolbar requirements: filter, checkbox flow, release-now action, and cancel confirmations.",
         "Caught and resolved a build-breaking syntax issue before commit.",
         "Diagnosed blank confirmation dialogs caused by parameter-key mismatch.",
         "Fixed role-string casing mismatch after verifying value against directory app registration.",
         "Resolved a self-inheritance compile defect in a shared dialog component.",
-        "Traced no-results filter behavior to an empty reference table and seeded test data to unblock verification."
+        "**Data and Database Diagnosis:** Traced no-results filter behavior to an empty reference table and seeded test data to unblock verification."
       ],
-      "impact": "Delivered the feature from requirements to merge while catching build, dialog, auth, framework, and data defects before production exposure."
+      "impact": "**Impact:** Owned a feature from requirement definition through merge, catching build, dialog, auth, framework, and data defects before production exposure."
+    }
+  ],
+  "additionalProjects": [
+    {
+      "title": "Load-Shedding Economic Impact Analysis",
+      "subtitle": "Samsung Innovation Campus | 2022",
+      "bullets": [
+        "Independent research project analysing economic consequences of load-shedding in South Africa using Python, Pandas, and NumPy.",
+        "Collected real-world data through web crawling and Tweepy API integrations to capture public sentiment and impact signals.",
+        "Modelled and visualised findings using Matplotlib; presented results to national and executive stakeholders."
+      ]
+    },
+    {
+      "title": "EKASISKOOL - School Management App",
+      "subtitle": "Android | Personal Project",
+      "bullets": [
+        "Built an Android-based school management application using Java and Firebase backend services.",
+        "Designed the data model and app flow to digitise day-to-day school administration and communication."
+      ]
+    },
+    {
+      "title": "EKASI BNB - Guesthouse Booking App",
+      "subtitle": "Android | Personal Project",
+      "bullets": [
+        "Built an Android app for guesthouse booking and operations using Java and Firebase.",
+        "Extended the EKASI initiative into practical small-business hospitality tooling."
+      ]
+    },
+    {
+      "title": "EKASI BNB - Online Management System",
+      "subtitle": "Web | Personal Project",
+      "bullets": [
+        "Built a web-based companion system using HTML, CSS, PHP, and MySQL.",
+        "Provided guesthouse operators with a browser-based interface over shared booking and management data."
+      ]
+    },
+    {
+      "title": "Website Functionality Test Suite",
+      "subtitle": "Test Automation | Personal Project",
+      "bullets": [
+        "Built an automated UI test suite using Java and Selenium to validate website functionality.",
+        "Developed alongside ISTQB Foundation study to apply formal test-design principles in practice."
+      ]
+    },
+    {
+      "title": "Data-Driven Test Automation",
+      "subtitle": "Test Automation | Personal Project",
+      "bullets": [
+        "Built a Robot Framework and Python-based automation project applying data-driven testing techniques.",
+        "Validated application behaviour across multiple input sets using a structured test-data approach."
+      ]
     }
   ],
   "technicalSkills": [
@@ -537,26 +595,34 @@
     },
     {
       "category": "Backend and Frameworks",
-      "items": [".NET 8", "ASP.NET Core", "Web API", "Blazor Server", "MudBlazor", "Entity Framework Core", "LINQ", "Angular (strict TypeScript)", "RxJS"]
+      "items": [".NET", "ASP.NET Core", "Web API", "C# (.NET Core)", "Blazor Server", "MudBlazor", "Razor", "MVC architecture", "Entity Framework Core", "LINQ", "change-tracker and identity-map patterns", "OData", "Angular (strict-mode TypeScript)", "RxJS reactive state patterns", "Android development"]
     },
     {
       "category": "Databases and Data",
-      "items": ["SQL Server", "PostgreSQL", "MySQL", "Oracle", "SQLite", "MongoDB", "Firebase", "Pandas", "NumPy"]
+      "items": ["SQL Server (T-SQL, stored procedures, indexing and query optimisation)", "PostgreSQL", "MySQL", "Oracle", "PL/SQL", "SQLite", "MongoDB", "Firebase Cloud Database", "Pandas", "NumPy", "statistical and sentiment analysis", "data mining"]
     },
     {
       "category": "API and Integration",
-      "items": ["RESTful API design", "OData services", "API versioning", "External CRM sync", "Directory/Graph lookups", "Integration workflows"]
+      "items": ["RESTful API design", "Web API", "OData services", "API versioning", "External CRM sync", "Directory/Graph-based lookups", "Integration workflows (ELSA/Salesforce)", "legacy automation migration to structured OData services"]
     },
     {
       "category": "Testing and Quality",
-      "items": ["xUnit", "NUnit", "REST/API testing", "JMeter", "Selenium", "Robot Framework", "ISTQB-aligned test design"]
+      "items": ["xUnit", "NUnit", "REST/API testing", "RestAssured", "JMeter", "Selenium", "Robot Framework", "ISTQB Foundation-aligned test design", "QA process for POS/API/database-driven systems"]
     },
     {
       "category": "Architecture and Delivery",
-      "items": ["SOLID principles", "Clean architecture", "Dependency injection", "DAL separation", "DbContext factory pattern", "Claims-based identity", "Role-based authorization", "Conventional commits", "Gitflow-style branching", "CI/CD"]
+      "items": ["SOLID principles", "clean architecture", "dependency injection", "layered design", "microservices architecture", "inter-service communication patterns", "DAL separation", "DbContext factory pattern", "shared component libraries", "claims-based identity", "role-based authorization", "account/workstream-scoped access", "change-tracker-safe persistence", "snapshot/no-tracking patterns", "multi-layer duplicate detection", "Git", "GitHub", "Azure DevOps", "conventional commits", "Gitflow-style branching", "hotfix sequencing", "CI/CD pipeline design", "build automation", "release management", "Jenkins", "staging-first debugging", "root-cause diagnosis"]
+    },
+    {
+      "category": "Business Intelligence and Reporting",
+      "items": ["Power BI", "SSRS", "Advanced Excel (VBA)", "SQL-based ETL", "automated report pipelines"]
+    },
+    {
+      "category": "Practice and Ways of Working",
+      "items": ["Systematic validation of AI-generated code against schema, framework behaviour, and business rules", "requirement definition", "code review", "mentoring", "cross-functional collaboration", "Agile methodology", "sprint planning to prioritised task breakdown", "technical documentation and knowledge transfer", "peer review and quality gate discipline"]
     }
   ],
-  "workingMethodNote": "Across these case studies, a core part of my delivery process is validating AI-assisted code against schema constraints, framework behavior, and business rules before PR review. This validation step helps keep AI-assisted implementation production-safe.",
+  "workingMethodNote": "Across all four projects, a meaningful share of the work shown is validating and correcting AI-assisted implementation, not just writing application logic from scratch. I treat this as a real, current skill: reviewing AI-generated code for framework and schema correctness, catching conflicts the AI did not flag, and verifying business-rule assumptions against the actual system before shipping.",
   "education": [
     {
       "degree": "Advanced Diploma in Information Resource Management (Information Technology)",

@@ -125,6 +125,17 @@ function socialEntries(profile: Profile) {
   );
 }
 
+function renderBoldText(text: string): ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+
+    return <span key={index}>{part}</span>;
+  });
+}
+
 function toYouTubeVideoMeta(url: string): {
   id: string;
   embedUrl: string;
@@ -754,7 +765,10 @@ function HomePage({ profile }: { profile: Profile }) {
     (group) => groupedSkills[group].length > 0
   );
   const totalYears = new Date().getFullYear() - 2021;
-  const activeProjects = profile.projects.length;
+  const activeProjects =
+    profile.projects.length +
+    (profile.technicalProjects?.length ?? 0) +
+    (profile.additionalProjects?.length ?? 0);
   const featuredCount = profile.featuredIn?.length ?? 0;
   const initials = profile.basics.name
     .split(" ")
@@ -1190,8 +1204,11 @@ function EducationPage({ profile }: { profile: Profile }) {
 }
 
 function ProjectsPage({ profile }: { profile: Profile }) {
-  const caseStudies = profile.caseStudies ?? [];
+  const technicalProjects = profile.technicalProjects ?? [];
+  const additionalProjects = profile.additionalProjects ?? [];
   const technicalSkills = profile.technicalSkills ?? [];
+  const totalProjects =
+    profile.projects.length + technicalProjects.length + additionalProjects.length;
 
   return (
     <>
@@ -1200,7 +1217,7 @@ function ProjectsPage({ profile }: { profile: Profile }) {
           <SectionHeading
             kicker="Builds"
             title="Projects"
-            blurb="Applied projects across data, product engineering, and hackathon execution."
+            blurb={`${totalProjects} total projects across enterprise delivery, additional builds, and portfolio work.`}
           />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {profile.projects.map((project, i) => {
@@ -1249,21 +1266,34 @@ function ProjectsPage({ profile }: { profile: Profile }) {
         </Reveal>
       </section>
 
-      {caseStudies.length > 0 && (
+      {technicalProjects.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-16 md:px-16">
           <Reveal>
             <SectionHeading
-              kicker="Case Studies"
-              title="Enterprise Application Case Studies"
+              kicker="Technical Portfolio"
+              title="Four Enterprise Application Projects"
               blurb={
-                profile.caseStudyNote ??
+                profile.technicalPortfolioNote ??
                 "Architecture decisions, root-cause debugging, and delivery ownership across enterprise systems."
               }
             />
+            {profile.technicalPortfolioDemonstrates &&
+              profile.technicalPortfolioDemonstrates.length > 0 && (
+                <article className="bento-card mb-6">
+                  <h3 className="font-headline text-base font-semibold text-on-surface">
+                    What This Portfolio Demonstrates
+                  </h3>
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+                    {profile.technicalPortfolioDemonstrates.map((item, i) => (
+                      <li key={i}>{renderBoldText(item)}</li>
+                    ))}
+                  </ul>
+                </article>
+              )}
             <div className="space-y-6">
-              {caseStudies.map((study, i) => (
+              {technicalProjects.map((study, i) => (
                 <article key={i} className="bento-card">
-                  <p className="data-chip">Case Study {String.fromCharCode(65 + i)}</p>
+                  <p className="data-chip">Project {i + 1}</p>
                   <h3 className="mt-3 font-headline text-xl font-semibold text-on-surface">
                     {study.title}
                   </h3>
@@ -1272,14 +1302,16 @@ function ProjectsPage({ profile }: { profile: Profile }) {
                   <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
                     What It Is
                   </h4>
-                  <p className="mt-2 text-sm text-on-surface-variant">{study.whatItIs}</p>
+                  <p className="mt-2 text-sm text-on-surface-variant">
+                    {renderBoldText(study.whatItIs)}
+                  </p>
 
                   <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
                     How It Is Built
                   </h4>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
                     {study.howBuilt.map((item, j) => (
-                      <li key={j}>{item}</li>
+                      <li key={j}>{renderBoldText(item)}</li>
                     ))}
                   </ul>
 
@@ -1288,17 +1320,61 @@ function ProjectsPage({ profile }: { profile: Profile }) {
                   </h4>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
                     {study.contributions.map((item, j) => (
-                      <li key={j}>{item}</li>
+                      <li key={j}>{renderBoldText(item)}</li>
                     ))}
                   </ul>
 
                   <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
                     Impact
                   </h4>
-                  <p className="mt-2 text-sm text-on-surface-variant">{study.impact}</p>
+                  <p className="mt-2 text-sm text-on-surface-variant">
+                    {renderBoldText(study.impact)}
+                  </p>
                 </article>
               ))}
             </div>
+          </Reveal>
+        </section>
+      )}
+
+      {additionalProjects.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-16 md:px-16">
+          <Reveal>
+            <SectionHeading
+              kicker="More Builds"
+              title="Additional Projects"
+              blurb="Personal, academic, and early-career projects outside enterprise client work."
+            />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {additionalProjects.map((project, i) => (
+                <article key={i} className="bento-card">
+                  <h3 className="font-headline text-base font-semibold text-on-surface">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-on-surface-variant">
+                    {project.subtitle}
+                  </p>
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+                    {project.bullets.map((item, j) => (
+                      <li key={j}>{renderBoldText(item)}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+            {profile.basics.links?.github && (
+              <p className="mt-4 text-sm text-on-surface-variant">
+                More projects are available on GitHub: {" "}
+                <a
+                  href={profile.basics.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-primary transition-colors hover:text-secondary"
+                >
+                  {profile.basics.links.github}
+                </a>
+              </p>
+            )}
           </Reveal>
         </section>
       )}
@@ -1309,7 +1385,7 @@ function ProjectsPage({ profile }: { profile: Profile }) {
             <SectionHeading
               kicker="Capability"
               title="Technical Skills"
-              blurb="Current stack and delivery capabilities used across the case studies."
+              blurb="Current stack and delivery capabilities used across these projects."
             />
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {technicalSkills.map((group, i) => (
@@ -1319,7 +1395,7 @@ function ProjectsPage({ profile }: { profile: Profile }) {
                   </h3>
                   <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
                     {group.items.map((item, j) => (
-                      <li key={j}>{item}</li>
+                      <li key={j}>{renderBoldText(item)}</li>
                     ))}
                   </ul>
                 </article>
@@ -1331,7 +1407,7 @@ function ProjectsPage({ profile }: { profile: Profile }) {
                   A Note on Working Method
                 </h3>
                 <p className="mt-2 text-sm text-on-surface-variant">
-                  {profile.workingMethodNote}
+                  {renderBoldText(profile.workingMethodNote)}
                 </p>
               </article>
             )}
