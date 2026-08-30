@@ -1,13 +1,14 @@
 # Katlego Magoro — Portfolio
 
-Personal portfolio site. Full architecture and engineering standards are documented in [`ARCHITECTURE.md`](./ARCHITECTURE.md) — this README only covers day-to-day setup and the Cloudflare Pages connection steps.
+Personal portfolio site. Full architecture and engineering standards are documented in [`ARCHITECTURE.md`](./ARCHITECTURE.md) — this README only covers day-to-day setup and the Cloudflare Pages connection steps. If you're making a change (including via Claude Code), read [`CLAUDE.md`](./CLAUDE.md) first — it covers the process for keeping this file and `ARCHITECTURE.md` up to date.
 
 ## Stack
 
 - React + Vite + TypeScript (`app/`)
-- Content sourced from `app/src/data/profile.json` (single source of truth)
+- Content sourced from `app/src/data/profile.json` (single source of truth), exposed via the typed `loadProfile()` loader
+- UI is split into small, single-responsibility components under `app/src/components/` that take data as props (e.g. `ProfileHeader`, `ProfileSummary`) rather than reading `profile.json` themselves — keeps them independently testable and easy to extend as new profile sections are added
 - Hosted on Cloudflare Pages (free tier), three environments via branch mapping
-- Tested with Vitest + React Testing Library
+- Tested with Vitest + React Testing Library: unit tests per component/module (`*.test.tsx` / `*.test.ts` next to the file they cover) plus an integration test in `App.test.tsx` that checks composition end to end
 - CI/CD: GitHub Actions builds, lints, format-checks, and tests every PR — then deploys via Wrangler on merge (see "Build & Deploy Pipeline" below). Cloudflare's own auto-deploy is disabled; Actions is the only deploy path.
 
 ## Local Setup
