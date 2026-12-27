@@ -86,16 +86,18 @@ test("fails loudly when the rollback does not take effect", async (t) => {
   assert.equal(result.code, 1);
 });
 
-async function fakeSite(t, { commit }) {
+async function fakeSite(t, { commit, oldAnswers = Infinity }) {
   const dist = await mkdtemp(path.join(tmpdir(), "dist-"));
   await writeFile(path.join(dist, "app.js"), "console.log('app')");
   // Like Cloudflare, answer every unknown path with a 200 and index.html.
   const url = await serve(t, (request, response) => {
-    response.end(
-      request.url.startsWith("/version.json")
-        ? JSON.stringify({ commit })
-        : "<!doctype html>"
-    );
+    if (request.url.startsWith("/version.json")) {
+      response.end(JSON.stringify({ commit }));
+    } else if (request.url === "/app.js" && oldAnswers-- <= 0) {
+      response.end("console.log('app')");
+    } else {
+      response.end("<!doctype html>");
+    }
   });
   return { url, dist };
 }
@@ -110,9 +112,19 @@ test("goes red when an older version is being served", async (t) => {
 
 test("goes red when a file is missing behind a 200", async (t) => {
   const { url, dist } = await fakeSite(t, { commit: "new" });
-  const result = await runScript("smoke-test.mjs", [url, "new", dist]);
+  const env = { SMOKE_WAIT_MS: "100" };
+  const result = await runScript("smoke-test.mjs", [url, "new", dist], env);
   assert.equal(result.code, 1);
   assert.match(result.output, /RED.*app\.js is missing/);
+});
+
+// This turned a good Dev deploy red: the new version answered first, then
+// another Cloudflare location still served an old file.
+test("waits while an old file is still being served", async (t) => {
+  const { url, dist } = await fakeSite(t, { commit: "new", oldAnswers: 1 });
+  const env = { SMOKE_WAIT_MS: "2000" };
+  const result = await runScript("smoke-test.mjs", [url, "new", dist], env);
+  assert.match(result.output, /ok - 1 files match the build/);
 });
 
 // Runs the whole deploy with stand-ins for Wrangler, Chrome and Cloudflare.

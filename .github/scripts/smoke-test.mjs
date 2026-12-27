@@ -39,22 +39,30 @@ const get = (route) =>
   });
 
 // A new deployment takes a few seconds to reach every Cloudflare location.
-async function waitForCommit() {
+// Until then, one request can get the new version and the next the old one,
+// so each check is repeated until it passes or the time runs out.
+async function retry(check) {
   const deadline = Date.now() + waitMs;
-  let seen = "nothing";
-  do {
+  for (;;) {
     try {
-      const response = await get(`/version.json?t=${Date.now()}`);
-      seen = (await response.json()).commit;
-      if (seen === expectedCommit) return;
+      return await check();
     } catch (error) {
-      seen = `no readable version (${error.message})`;
+      if (Date.now() >= deadline) throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.min(3_000, waitMs))
+      );
     }
-    await new Promise((resolve) =>
-      setTimeout(resolve, Math.min(3_000, waitMs))
+  }
+}
+
+async function checkCommit() {
+  const response = await get(`/version.json?t=${Date.now()}`);
+  const { commit } = await response.json().catch(() => ({}));
+  if (commit !== expectedCommit) {
+    throw new Error(
+      `expected commit ${expectedCommit}, but found ${commit ?? "no readable version"}`
     );
-  } while (Date.now() < deadline);
-  throw new Error(`expected commit ${expectedCommit}, but found ${seen}`);
+  }
 }
 
 async function checkFiles() {
@@ -66,11 +74,14 @@ async function checkFiles() {
   await Promise.all(
     files.map(async (file) => {
       const route = `/${path.relative(dist, file).split(path.sep).map(encodeURIComponent).join("/")}`;
-      const response = await get(route);
-      const served = Buffer.from(await response.arrayBuffer());
-      if (!response.ok || !served.equals(await readFile(file))) {
-        throw new Error(`${route} is missing or differs from the build`);
-      }
+      const built = await readFile(file);
+      await retry(async () => {
+        const response = await get(route);
+        const served = Buffer.from(await response.arrayBuffer());
+        if (!response.ok || !served.equals(built)) {
+          throw new Error(`${route} is missing or differs from the build`);
+        }
+      });
     })
   );
   return files.length;
@@ -107,7 +118,7 @@ async function checkPage(route, heading, name) {
 }
 
 try {
-  await waitForCommit();
+  await retry(checkCommit);
   console.log(`ok - serves commit ${expectedCommit}`);
 
   console.log(`ok - ${await checkFiles()} files match the build`);
