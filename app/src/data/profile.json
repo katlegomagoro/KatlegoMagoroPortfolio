@@ -591,35 +591,137 @@
   "technicalSkills": [
     {
       "category": "Languages",
-      "items": ["C#", "TypeScript", "JavaScript", "SQL", "Java", "Python", "C++", "HTML", "CSS"]
+      "items": [
+        "C#",
+        "TypeScript",
+        "JavaScript",
+        "SQL",
+        "Java",
+        "Python",
+        "C++",
+        "HTML",
+        "CSS"
+      ]
     },
     {
       "category": "Backend and Frameworks",
-      "items": [".NET", "ASP.NET Core", "Web API", "C# (.NET Core)", "Blazor Server", "MudBlazor", "Razor", "MVC architecture", "Entity Framework Core", "LINQ", "change-tracker and identity-map patterns", "OData", "Angular (strict-mode TypeScript)", "RxJS reactive state patterns", "Android development"]
+      "items": [
+        ".NET",
+        "ASP.NET Core",
+        "Web API",
+        "C# (.NET Core)",
+        "Blazor Server",
+        "MudBlazor",
+        "Razor",
+        "MVC architecture",
+        "Entity Framework Core",
+        "LINQ",
+        "change-tracker and identity-map patterns",
+        "OData",
+        "Angular (strict-mode TypeScript)",
+        "RxJS reactive state patterns",
+        "Android development"
+      ]
     },
     {
       "category": "Databases and Data",
-      "items": ["SQL Server (T-SQL, stored procedures, indexing and query optimisation)", "PostgreSQL", "MySQL", "Oracle", "PL/SQL", "SQLite", "MongoDB", "Firebase Cloud Database", "Pandas", "NumPy", "statistical and sentiment analysis", "data mining"]
+      "items": [
+        "SQL Server (T-SQL, stored procedures, indexing and query optimisation)",
+        "PostgreSQL",
+        "MySQL",
+        "Oracle",
+        "PL/SQL",
+        "SQLite",
+        "MongoDB",
+        "Firebase Cloud Database",
+        "Pandas",
+        "NumPy",
+        "statistical and sentiment analysis",
+        "data mining"
+      ]
     },
     {
       "category": "API and Integration",
-      "items": ["RESTful API design", "Web API", "OData services", "API versioning", "External CRM sync", "Directory/Graph-based lookups", "Integration workflows (ELSA/Salesforce)", "legacy automation migration to structured OData services"]
+      "items": [
+        "RESTful API design",
+        "Web API",
+        "OData services",
+        "API versioning",
+        "External CRM sync",
+        "Directory/Graph-based lookups",
+        "Integration workflows (ELSA/Salesforce)",
+        "legacy automation migration to structured OData services"
+      ]
     },
     {
       "category": "Testing and Quality",
-      "items": ["xUnit", "NUnit", "REST/API testing", "RestAssured", "JMeter", "Selenium", "Robot Framework", "ISTQB Foundation-aligned test design", "QA process for POS/API/database-driven systems"]
+      "items": [
+        "xUnit",
+        "NUnit",
+        "REST/API testing",
+        "RestAssured",
+        "JMeter",
+        "Selenium",
+        "Robot Framework",
+        "ISTQB Foundation-aligned test design",
+        "QA process for POS/API/database-driven systems"
+      ]
     },
     {
       "category": "Architecture and Delivery",
-      "items": ["SOLID principles", "clean architecture", "dependency injection", "layered design", "microservices architecture", "inter-service communication patterns", "DAL separation", "DbContext factory pattern", "shared component libraries", "claims-based identity", "role-based authorization", "account/workstream-scoped access", "change-tracker-safe persistence", "snapshot/no-tracking patterns", "multi-layer duplicate detection", "Git", "GitHub", "Azure DevOps", "conventional commits", "Gitflow-style branching", "hotfix sequencing", "CI/CD pipeline design", "build automation", "release management", "Jenkins", "staging-first debugging", "root-cause diagnosis"]
+      "items": [
+        "SOLID principles",
+        "clean architecture",
+        "dependency injection",
+        "layered design",
+        "microservices architecture",
+        "inter-service communication patterns",
+        "DAL separation",
+        "DbContext factory pattern",
+        "shared component libraries",
+        "claims-based identity",
+        "role-based authorization",
+        "account/workstream-scoped access",
+        "change-tracker-safe persistence",
+        "snapshot/no-tracking patterns",
+        "multi-layer duplicate detection",
+        "Git",
+        "GitHub",
+        "Azure DevOps",
+        "conventional commits",
+        "Gitflow-style branching",
+        "hotfix sequencing",
+        "CI/CD pipeline design",
+        "build automation",
+        "release management",
+        "Jenkins",
+        "staging-first debugging",
+        "root-cause diagnosis"
+      ]
     },
     {
       "category": "Business Intelligence and Reporting",
-      "items": ["Power BI", "SSRS", "Advanced Excel (VBA)", "SQL-based ETL", "automated report pipelines"]
+      "items": [
+        "Power BI",
+        "SSRS",
+        "Advanced Excel (VBA)",
+        "SQL-based ETL",
+        "automated report pipelines"
+      ]
     },
     {
       "category": "Practice and Ways of Working",
-      "items": ["Systematic validation of AI-generated code against schema, framework behaviour, and business rules", "requirement definition", "code review", "mentoring", "cross-functional collaboration", "Agile methodology", "sprint planning to prioritised task breakdown", "technical documentation and knowledge transfer", "peer review and quality gate discipline"]
+      "items": [
+        "Systematic validation of AI-generated code against schema, framework behaviour, and business rules",
+        "requirement definition",
+        "code review",
+        "mentoring",
+        "cross-functional collaboration",
+        "Agile methodology",
+        "sprint planning to prioritised task breakdown",
+        "technical documentation and knowledge transfer",
+        "peer review and quality gate discipline"
+      ]
     }
   ],
   "workingMethodNote": "Across all four projects, a meaningful share of the work shown is validating and correcting AI-assisted implementation, not just writing application logic from scratch. I treat this as a real, current skill: reviewing AI-generated code for framework and schema correctness, catching conflicts the AI did not flag, and verifying business-rule assumptions against the actual system before shipping.",

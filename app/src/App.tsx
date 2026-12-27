@@ -1208,7 +1208,9 @@ function ProjectsPage({ profile }: { profile: Profile }) {
   const additionalProjects = profile.additionalProjects ?? [];
   const technicalSkills = profile.technicalSkills ?? [];
   const totalProjects =
-    profile.projects.length + technicalProjects.length + additionalProjects.length;
+    profile.projects.length +
+    technicalProjects.length +
+    additionalProjects.length;
 
   return (
     <>
@@ -1297,7 +1299,9 @@ function ProjectsPage({ profile }: { profile: Profile }) {
                   <h3 className="mt-3 font-headline text-xl font-semibold text-on-surface">
                     {study.title}
                   </h3>
-                  <p className="mt-2 text-sm text-on-surface-variant">{study.subtitle}</p>
+                  <p className="mt-2 text-sm text-on-surface-variant">
+                    {study.subtitle}
+                  </p>
 
                   <h4 className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-primary">
                     What It Is
@@ -1364,7 +1368,7 @@ function ProjectsPage({ profile }: { profile: Profile }) {
             </div>
             {profile.basics.links?.github && (
               <p className="mt-4 text-sm text-on-surface-variant">
-                More projects are available on GitHub: {" "}
+                More projects are available on GitHub:{" "}
                 <a
                   href={profile.basics.links.github}
                   target="_blank"
