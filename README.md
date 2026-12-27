@@ -9,7 +9,7 @@ Personal portfolio site. Full architecture and engineering standards are documen
 - Content sourced from `app/src/data/profile.json` (single source of truth)
 - Hosted on Cloudflare Pages (free tier), three environments via branch mapping
 - Tested with Vitest + React Testing Library
-- CI/CD: GitHub Actions builds, lints, format-checks, and tests every PR — then deploys via Wrangler on merge (see "Build & Deploy Pipeline" below). Cloudflare's own auto-deploy is disabled; Actions is the only deploy path.
+- CI/CD: GitHub Actions builds, lints, format-checks, and tests every PR — then deploys via Wrangler on merge, blue/green (see "Build & Deploy Pipeline" below). Cloudflare's own auto-deploy is disabled; Actions is the only deploy path.
 ## App UX Structure
 
 - `Home`: hero, objective, key metrics, skills, recognition, featured media preview
@@ -80,15 +80,28 @@ This replaced an earlier setup where Cloudflare's own Git integration auto-deplo
 
 **How it works:**
 
-1. Every PR into `develop`, `uat`, or `main` runs the `build` job: install, build, lint, format check, test (Vitest). This runs on every PR update, so you see pass/fail before merging.
+1. Every PR into `develop`, `uat`, or `main` runs the `build` job: install, build, lint, format check, test (Vitest). The result is then tested on its own preview address, `pr-<number>.katlegomagoroportfolio.pages.dev`. This runs on every PR update, so you see pass/fail before merging.
 2. **On merge**, a deploy job runs for whichever branch the PR targeted:
-   - **`develop` → Dev**: deploys immediately, no approval needed. Matches `develop`'s role as "safe to break."
-   - **`uat` → UAT**: **pauses and waits for your manual approval** before deploying. Go to the Actions run page for that PR merge — there's a "Review pending deployments" prompt.
-   - **`main` → Production**: same manual approval pause.
+
+   | Branch | Job | Approval | Link |
+   |---|---|---|---|
+   | `develop` | Deploy - Dev | None. It's "safe to break" | https://develop.katlegomagoroportfolio.pages.dev |
+   | `uat` | Deploy - UAT | **Waits for your manual approval** | https://uat.katlegomagoroportfolio.pages.dev |
+   | `main` | Deploy - Production | **Waits for your manual approval** | https://katlegomagoroportfolio.pages.dev |
+
+   To approve, open the Actions run for that merge and choose "Review pending deployments".
 3. After deploy jobs complete, one "Health Cluster Verify" job checks Dev, UAT, and Production URLs. It always reports all three nodes, but blocking rules are promotion-stage aware:
    - merge to `develop`: Dev must pass
    - merge to `uat`: Dev and UAT must pass
    - merge to `main`: Dev, UAT, and Production must pass
+
+**Inside each deploy job (blue/green/red):** `.github/scripts/blue-green-deploy.sh` never deploys an untested version to an environment's link.
+
+- **Blue** is the version that is live now. It stays live while the new one is tested.
+- **Green** is the new version, deployed to its own address. It must serve the merged commit, match the build file for file, and show all six pages in a real browser. Only then does it replace blue.
+- **Red** is a green that failed or timed out. The job fails and blue stays live. If production fails after the switch, it is rolled back to blue.
+
+Cloudflare can only roll back production, so a Dev or UAT version that fails after the switch is fixed by merging a correction. Adding, removing or renaming a page means updating `PAGES` in `smoke-test.mjs`. Preview addresses are public to anyone who has the link.
 
 **Why approval lives on the deploy step, not the PR review:** GitHub blocks self-approval on PR reviews, and this is a solo project with no second reviewer — so branch-protection-required-reviews would lock the repo's only developer out of merging anything. GitHub Environments (`uat`, `production`), each with a required reviewer, support self-approval by design, which is why the gate sits there instead.
 

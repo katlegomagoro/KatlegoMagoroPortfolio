@@ -4,6 +4,8 @@
 **Repo:** `katlegomagoro/KatlegoMagoroPortfolio` (single repo, environment branches)
 **Hosting:** Cloudflare Pages (free tier)
 
+**v3.1 changelog:** Section 8.2 now requires a scope and a spaced bullet list in every commit message.
+
 **v3 changelog:** Added a real architecture diagram (Section 4.1, image + text fallback). Added explicit statements in Iteration 2 and Iteration 3 sections clarifying that the MVP branching/CI/CD pipeline is extended, not rebuilt — those phases only add new secrets/environment variables, no new pipeline design. **Approved by Katlego Magoro on 22 June 2026 — implementation may now begin.**
 
 **v2 changelog:** Added Section 8 — Engineering Standards & Git Workflow (branching strategy, commit format, secrets handling, formatting, testing-by-phase). Adapted from general production engineering practice, written fresh for this project — no proprietary employer content reused.
@@ -309,15 +311,35 @@ uat          →  PR into main      →  Production auto-deploys
 
 ### 8.2 Commit Message Format
 
-Conventional Commits, with a short body explaining *why* when the change isn't self-evident from the title:
+Conventional Commits with a scope, followed by a bullet list of what changed and why:
+
+```
+type(scope): short summary in the imperative
+
+- first change, and the reason for it when that isn't obvious
+
+- second change
+
+- tests added or extended
+```
+
+Example:
 
 ```
 feat(hero): add experience timeline component
 
-- pulls data from profile.json instead of hardcoded JSX
-- adds responsive breakpoint for mobile stacking
-- no visual regression on existing sections
+- pull data from profile.json instead of hardcoded JSX so content stays in one place
+
+- stack the timeline on small screens, since most visitors review on a phone
+
+- extend App.test.tsx to cover the new section
 ```
+
+| Rule | Detail |
+|---|---|
+| Scope is required | The area being changed, e.g. `hero`, `projects`, `deploy`, `docs` |
+| Blank line after the summary | Without it, git treats the bullets as part of the title |
+| One bullet per change | Lowercase start, no full stop, a blank line between bullets |
 
 Types used: `feat`, `fix`, `chore`, `refactor`, `docs`, `style`, `test`, `ci`.
 

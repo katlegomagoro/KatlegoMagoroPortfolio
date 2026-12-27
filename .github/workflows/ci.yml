@@ -17,6 +17,8 @@ name: Build & Deploy
 # the DEPLOY step via GitHub Environments, which does support self-approval —
 # develop deploys immediately (it's meant to be safe to break), uat and
 # main pause and wait for a manual click in the Actions tab before deploying.
+#
+# Every deploy is blue/green/red: see .github/scripts/blue-green-deploy.sh.
 on:
   pull_request:
     branches: [develop, uat, main]
@@ -24,6 +26,7 @@ on:
 
 env:
   node-version: "20"
+  PAGES_PROJECT: katlegomagoroportfolio
 
 jobs:
   build:
@@ -66,12 +69,45 @@ jobs:
       - name: Test
         run: npm run test
 
+      - name: Test deployment scripts
+        run: node --test ../.github/scripts/deployment.test.mjs
+
+      # Lets the deploy prove which version is being served.
+      - name: Stamp the build with its commit
+        run: echo "{\"commit\":\"$(git rev-parse HEAD)\"}" > dist/version.json
+
       - name: Upload build artifact
-        if: ${{ github.event.action == 'closed' && github.event.pull_request.merged == true }}
         uses: actions/upload-artifact@v4
         with:
           name: site-dist
           path: app/dist
+
+  # Tests an open PR on its own address. It has no environment and never goes
+  # live. Forks and Dependabot are left out: they don't get the secrets.
+  preview:
+    name: "Preview - PR"
+    if: ${{ github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Deploy and test the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .github/scripts/blue-green-deploy.sh pr-${{ github.event.pull_request.number }}
 
   # Dev deploys immediately on merge — no approval gate, matches
   # ARCHITECTURE.md's description of develop as "safe to break."
@@ -80,8 +116,14 @@ jobs:
     if: ${{ github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'develop' }}
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
@@ -89,11 +131,10 @@ jobs:
           path: dist
 
       - name: Deploy to Cloudflare Pages (Dev)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=katlegomagoroportfolio --branch=develop
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .github/scripts/blue-green-deploy.sh green-develop develop https://develop.katlegomagoroportfolio.pages.dev
 
   # UAT pauses here for manual approval — requires the 'uat' GitHub
   # Environment to exist with you as a required reviewer (see README).
@@ -103,8 +144,14 @@ jobs:
     needs: build
     environment: uat
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
@@ -112,11 +159,10 @@ jobs:
           path: dist
 
       - name: Deploy to Cloudflare Pages (UAT)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=katlegomagoroportfolio --branch=uat
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .github/scripts/blue-green-deploy.sh green-uat uat https://uat.katlegomagoroportfolio.pages.dev
 
   # Production pauses here for manual approval — requires the 'production'
   # GitHub Environment to exist with you as a required reviewer.
@@ -126,8 +172,14 @@ jobs:
     needs: build
     environment: production
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
@@ -135,11 +187,10 @@ jobs:
           path: dist
 
       - name: Deploy to Cloudflare Pages (Production)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=katlegomagoroportfolio --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: .github/scripts/blue-green-deploy.sh green-main main https://katlegomagoroportfolio.pages.dev
 
   verify-health-cluster:
     name: "Health Cluster Verify"
