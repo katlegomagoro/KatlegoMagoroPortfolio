@@ -39,7 +39,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          # merge_commit_sha is only reliable once the PR is closed. While it is
+          # open, the event can still carry the merge of the previous push, which
+          # made CI test old code. github.sha is this run's own merge commit.
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
