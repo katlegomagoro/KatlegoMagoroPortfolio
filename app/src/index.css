@@ -326,6 +326,8 @@
     width: min(1200px, 94vw);
     margin: 1rem auto 4rem;
     display: grid;
+    /* A plain grid column grows to fit the wide skills table on phones. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
