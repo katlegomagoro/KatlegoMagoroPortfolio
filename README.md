@@ -9,7 +9,7 @@ Personal portfolio site. Full architecture and engineering standards are documen
 - Content sourced from `app/src/data/profile.json` (single source of truth)
 - Hosted on Cloudflare Pages (free tier), three environments via branch mapping
 - Tested with Vitest + React Testing Library
-- CI/CD: GitHub Actions builds, lints, format-checks, and tests every PR — then deploys via Wrangler on merge (see "Build & Deploy Pipeline" below). Cloudflare's own auto-deploy is disabled; Actions is the only deploy path.
+- CI/CD: GitHub Actions builds, lints, format-checks, and tests every PR, deploys it to a preview, then does a blue/green deploy via Wrangler on merge (see "Build & Deploy Pipeline" below). Cloudflare's own auto-deploy is disabled; Actions is the only deploy path.
 ## App UX Structure
 
 - `Home`: hero, objective, key metrics, skills, recognition, featured media preview
@@ -80,17 +80,22 @@ This replaced an earlier setup where Cloudflare's own Git integration auto-deplo
 
 **How it works:**
 
-1. Every PR into `develop`, `uat`, or `main` runs the `build` job: install, build, lint, format check, test (Vitest). This runs on every PR update, so you see pass/fail before merging.
-2. **On merge**, a deploy job runs for whichever branch the PR targeted:
-   - **`develop` → Dev**: deploys immediately, no approval needed. Matches `develop`'s role as "safe to break."
-   - **`uat` → UAT**: **pauses and waits for your manual approval** before deploying. Go to the Actions run page for that PR merge — there's a "Review pending deployments" prompt.
-   - **`main` → Production**: same manual approval pause.
-3. After deploy jobs complete, one "Health Cluster Verify" job checks Dev, UAT, and Production URLs. It always reports all three nodes, but blocking rules are promotion-stage aware:
-   - merge to `develop`: Dev must pass
-   - merge to `uat`: Dev and UAT must pass
-   - merge to `main`: Dev, UAT, and Production must pass
+Deployments are blue/green/red. **Blue** is the version that is live. **Green** is the new version on its own URL. **Red** is a green that failed or timed out.
 
-**Why approval lives on the deploy step, not the PR review:** GitHub blocks self-approval on PR reviews, and this is a solo project with no second reviewer — so branch-protection-required-reviews would lock the repo's only developer out of merging anything. GitHub Environments (`uat`, `production`), each with a required reviewer, support self-approval by design, which is why the gate sits there instead.
+1. **Every PR** into `develop`, `uat`, or `main` runs the `build` job: install, build, lint, format check, tests. The result is then deployed to a preview (`pr-<number>.katlegomagoroportfolio.pages.dev`) and tested there. Use "View deployment" on the PR to open it.
+2. **On merge**, the build is deployed as green (`green-<branch>.katlegomagoroportfolio.pages.dev`) while blue stays live. `.github/scripts/smoke-test.mjs` checks that green serves the merged commit, that every file matches the build, and that all six pages render in a real browser.
+3. **If green passes**, `develop` goes live immediately. `uat` and `main` wait for your approval: open the run in the Actions tab and choose "Review deployments".
+4. **If green fails**, the run stops and blue stays live.
+5. **After the switch**, the same tests run against the live site. If production fails, `.github/scripts/pages-production.mjs` rolls it back to blue and the run is marked failed.
+
+Things to know:
+
+- Cloudflare can only roll back production. A bad Dev or UAT version is fixed by merging a correction.
+- One switch runs at a time per environment, every deploy step has a time limit, and approving an old run is skipped if something newer has been merged.
+- Adding, removing or renaming a page means updating `PAGES` in `smoke-test.mjs`.
+- Preview URLs are public to anyone who has the link.
+
+**Why approval lives on the deployment, not the PR review:** GitHub blocks self-approval on PR reviews, and this is a solo project with no second reviewer — so branch-protection-required-reviews would lock the repo's only developer out of merging anything. GitHub Environments (`uat`, `production`), each with a required reviewer, support self-approval by design, which is why the gate sits there instead.
 
 **One-time setup required** (already done, documented here for reference): create the `uat` and `production` [GitHub Environments](https://github.com/katlegomagoro/KatlegoMagoroPortfolio/settings/environments), each with **Required reviewers** set to `katlegomagoro`, and add two repo secrets — `CLOUDFLARE_API_TOKEN` (Pages: Edit permission, scoped to this account only) and `CLOUDFLARE_ACCOUNT_ID`.
 
